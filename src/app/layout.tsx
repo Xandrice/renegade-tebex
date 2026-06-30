@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { CartBootstrap } from "@/components/providers/CartBootstrap";
+import { TebexScript } from "@/components/providers/TebexScript";
+import { SITE_METADATA_DESCRIPTION, SITE_METADATA_TITLE } from "@/lib/site";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: SITE_METADATA_TITLE,
+    template: "%s — Renegade RP",
+  },
+  description: SITE_METADATA_DESCRIPTION,
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <ThemeProvider>
+          <CartBootstrap />
+          {children}
+          <TebexScript />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
