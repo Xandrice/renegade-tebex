@@ -48,10 +48,6 @@ export default async function CategoryPage({
             Home
           </Link>
           <span className="mx-2">/</span>
-          <Link href="/store" className="hover:text-foreground">
-            Store
-          </Link>
-          <span className="mx-2">/</span>
           <span>{category.name}</span>
         </nav>
         <PageHeader

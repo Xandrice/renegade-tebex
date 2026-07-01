@@ -23,7 +23,7 @@ export default function CheckoutCancelPage() {
               <Link href="/cart">
                 <Button variant="primary">Back to cart</Button>
               </Link>
-              <Link href="/store">
+              <Link href="/">
                 <Button variant="outline">Continue shopping</Button>
               </Link>
             </div>

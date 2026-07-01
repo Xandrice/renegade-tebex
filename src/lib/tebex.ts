@@ -308,6 +308,12 @@ export function categoryHref(category: TebexCategory) {
   return `/categories/${category.slug ?? category.id}`;
 }
 
+export function getTopCategories(categories: TebexCategory[]) {
+  return categories
+    .filter((c) => !c.parent)
+    .sort((a, b) => a.order - b.order);
+}
+
 export function packageHref(pkg: TebexPackage) {
   return `/packages/${pkg.id}`;
 }

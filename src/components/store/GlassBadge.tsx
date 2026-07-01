@@ -6,7 +6,7 @@ export function GlassBadge({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-sm border border-gold/25 bg-black/50 px-4 py-3 text-sm text-foreground backdrop-blur-sm",
+        "inline-flex items-center gap-2 rounded-sm border border-border bg-surface/90 px-4 py-3 text-sm text-foreground backdrop-blur-sm dark:border-gold/25 dark:bg-black/50",
         className
       )}
     >

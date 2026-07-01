@@ -50,9 +50,6 @@ export function AccountPageClient() {
                 <Button variant="pill">Login with FiveM</Button>
               </Link>
             ) : null}
-            <Link href="/account/orders">
-              <Button variant="outline">View orders</Button>
-            </Link>
             <Link href="/cart">
               <Button variant="secondary">Open cart</Button>
             </Link>

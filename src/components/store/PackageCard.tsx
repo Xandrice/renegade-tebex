@@ -50,31 +50,32 @@ export function PackageCard({
   return (
     <article className={cn("echo-card flex h-full flex-col overflow-hidden rounded-md", className)}>
       <Link href={packageHref(pkg)} className="relative block">
-        <div className={cn("relative overflow-hidden bg-muted", spotlight ? "aspect-video" : "aspect-[4/3]")}>
+        <div
+          className={cn(
+            "relative overflow-hidden bg-surface-2 p-4",
+            spotlight ? "aspect-video" : "aspect-[4/3]"
+          )}
+        >
           {pkg.image ? (
             <Image
               src={pkg.image}
               alt={pkg.name}
               fill
-              className="object-cover transition-transform duration-300 hover:scale-[1.04]"
+              className="object-contain"
               sizes={spotlight ? "420px" : "300px"}
             />
           ) : (
-            <div className="flex h-full items-center justify-center bg-surface-2 text-xs text-muted-foreground">
+            <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
               No preview
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" />
-          <div className="absolute left-3 top-3 flex gap-2">
-            <Badge tone="primary" size="xs" className="font-display tracking-widest backdrop-blur-sm">
-              {spotlight ? "Featured Package" : "In-game"}
-            </Badge>
-            {onSale ? (
+          {onSale ? (
+            <div className="absolute left-3 top-3 flex gap-2">
               <Badge tone="warning" size="xs" className="font-display tracking-widest">
                 Sale
               </Badge>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       </Link>
 

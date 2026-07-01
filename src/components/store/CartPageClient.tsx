@@ -39,8 +39,8 @@ export function CartPageClient() {
         title="Your cart is empty"
         description="Browse the store and add packages to get started."
         action={
-          <Link href="/store">
-            <Button variant="primary">Browse store</Button>
+          <Link href="/">
+            <Button variant="primary">Browse packages</Button>
           </Link>
         }
       />

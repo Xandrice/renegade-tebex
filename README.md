@@ -36,6 +36,24 @@ For order history:
 - `TEBEX_WEBHOOK_SECRET` (optional signature verification)
 - Configure Tebex webhook → `https://store.renegaderp.net/api/tebex/webhook`
 
+For the admin panel (`/admin`):
+
+- `TEBEX_SECRET_KEY` — your **game server secret key** from the Tebex Creator panel (game server integration). This uses the Tebex **Plugin API**, which is separate from the Headless keys.
+- `ADMIN_PASSWORD` — set any password to enable `/admin`; leave blank to disable the panel entirely.
+
+## Admin panel
+
+Visit `/admin` and sign in with `ADMIN_PASSWORD`. The panel drives the Tebex Plugin API and supports:
+
+- **Coupons** — list, create, delete
+- **Gift cards** — list, create, top-up, void
+- **Shop items** — edit existing package name/price and enable/disable
+- **Sales** — view active sales (read-only via API)
+- **Payments** — view recent transactions
+- **Bans** — list and create player/IP bans
+
+> Note: Tebex's API cannot **create** brand-new packages or sales — those are made in the [Tebex Creator panel](https://creator.tebex.io). The admin panel edits existing items and manages everything else the API allows. The secret key is only ever used server-side (`/api/admin/*`), never exposed to the browser.
+
 ## Deploy to Vercel
 
 1. Import this repo into Vercel.

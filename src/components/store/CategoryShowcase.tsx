@@ -25,17 +25,17 @@ export function CategoryShowcase({
             href={categoryHref(category)}
             className="gta-panel group relative overflow-hidden rounded-sm transition-colors hover:border-gold/35"
           >
-            <div className="relative aspect-[4/3] bg-muted">
+            <div className="relative aspect-[4/3] bg-surface-2 p-4">
               {image ? (
                 <Image
                   src={image}
                   alt={category.name}
                   fill
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="object-contain"
                   sizes="300px"
                 />
               ) : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 border-t border-gold/20 bg-background/80 p-4 backdrop-blur-sm">
                 <p className="gta-heading text-base text-foreground">{category.name}</p>
                 <p className="mt-1 font-display text-[10px] font-semibold uppercase tracking-widest text-gold">

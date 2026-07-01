@@ -66,8 +66,8 @@ export function OrdersPageClient() {
         title="No orders yet"
         description="Completed purchases will appear here after Tebex webhooks are configured."
         action={
-          <Link href="/store">
-            <Button variant="primary">Browse store</Button>
+          <Link href="/">
+            <Button variant="primary">Browse packages</Button>
           </Link>
         }
       />

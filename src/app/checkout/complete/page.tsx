@@ -61,11 +61,11 @@ export default async function CheckoutCompletePage({
               </div>
             ) : null}
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/store">
-                <Button variant="primary">Return to store</Button>
+              <Link href="/">
+                <Button variant="primary">Return home</Button>
               </Link>
-              <Link href="/account/orders">
-                <Button variant="outline">View orders</Button>
+              <Link href="/account">
+                <Button variant="outline">View account</Button>
               </Link>
               {discord ? (
                 <Link href={discord} target="_blank" rel="noopener noreferrer">

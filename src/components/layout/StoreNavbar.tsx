@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, ShoppingCart, User, X } from "lucide-react";
+import { Menu, ShoppingCart, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,7 +9,7 @@ import { CurrencySelector } from "@/components/store/CurrencySelector";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { SITE_BRAND, SITE_NAME } from "@/lib/site";
-import { categoryHref } from "@/lib/tebex";
+import { categoryHref, getTopCategories } from "@/lib/tebex";
 import type { TebexCategory } from "@/lib/tebex-types";
 import { refreshBasket, useCartStore } from "@/stores/useCartStore";
 
@@ -36,7 +36,7 @@ export function StoreNavbar({
     refreshBasket().catch(() => undefined);
   }, [hasHydrated, basketIdent, basket]);
 
-  const topCategories = categories.filter((c) => !c.parent);
+  const topCategories = getTopCategories(categories);
 
   return (
     <header
@@ -64,9 +64,6 @@ export function StoreNavbar({
         <nav className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
           <NavLink href="/" active={pathname === "/"}>
             Home
-          </NavLink>
-          <NavLink href="/store" active={pathname === "/store"}>
-            Store
           </NavLink>
           {topCategories.map((category) => (
             <CategoryNavItem key={category.id} category={category} pathname={pathname} />
@@ -137,10 +134,7 @@ export function StoreNavbar({
               <MobileLink href="/" onNavigate={() => setMobileOpen(false)}>
                 Home
               </MobileLink>
-              <MobileLink href="/store" onNavigate={() => setMobileOpen(false)}>
-                Store
-              </MobileLink>
-              {categories.map((category) => (
+              {topCategories.map((category) => (
                 <MobileLink
                   key={category.id}
                   href={categoryHref(category)}
@@ -210,14 +204,13 @@ function CategoryNavItem({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-sm px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider transition-colors",
+        "rounded-sm px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider transition-colors",
         active
           ? "bg-gold/12 text-gold"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
     >
       {category.name}
-      <ChevronDown className="h-3 w-3 opacity-50" />
     </Link>
   );
 }

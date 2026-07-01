@@ -13,7 +13,7 @@ export default function AccountPage() {
         <PageHeader
           title="Your account"
           eyebrow="Linked identity"
-          description="Your CFX link and past orders from the city store."
+          description="Your linked CFX identity for checkout and delivery."
         />
         <AccountPageClient />
       </PageContainer>

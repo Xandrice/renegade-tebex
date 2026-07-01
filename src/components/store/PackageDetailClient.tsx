@@ -38,13 +38,13 @@ export function PackageDetailClient({
   return (
     <div className="space-y-10">
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="gta-panel relative aspect-square overflow-hidden rounded-sm">
+        <div className="gta-panel relative aspect-square overflow-hidden rounded-sm bg-surface-2 p-6">
           {pkg.image ? (
             <Image
               src={pkg.image}
               alt={pkg.name}
               fill
-              className="object-cover"
+              className="object-contain"
               sizes="600px"
               priority
             />
@@ -56,9 +56,6 @@ export function PackageDetailClient({
         </div>
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            <Badge tone="primary" className="font-display tracking-wider">
-              In-game
-            </Badge>
             {onSale ? (
               <Badge tone="warning" className="font-display tracking-wider">
                 Sale

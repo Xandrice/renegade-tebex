@@ -10,9 +10,11 @@ import {
   getHeroImage,
 } from "@/lib/site";
 import type { TebexCategory } from "@/lib/tebex-types";
+import { categoryHref, getTopCategories } from "@/lib/tebex";
 import { SocialProofBar } from "./SocialProofBar";
 
 export function HeroSection({
+  categories = [],
   heroFallbackImage,
 }: {
   categories?: TebexCategory[];
@@ -22,9 +24,11 @@ export function HeroSection({
   const heroImage =
     configuredHero?.startsWith("http") ? configuredHero : heroFallbackImage ?? null;
   const discord = getDiscordInvite();
+  const firstCategory = getTopCategories(categories)[0];
+  const shopHref = firstCategory ? categoryHref(firstCategory) : null;
 
   return (
-    <section className="relative overflow-hidden border-b border-border">
+    <section className="hero-banner relative overflow-hidden border-b border-border">
       <div className="absolute inset-0">
         {heroImage ? (
           <Image
@@ -55,14 +59,20 @@ export function HeroSection({
         </p>
 
         <div className="flex flex-wrap justify-center gap-3 pt-1">
-          <Link href="/store">
-            <Button variant="gta" size="lg">
-              Browse the store
-            </Button>
-          </Link>
+          {shopHref ? (
+            <Link href={shopHref}>
+              <Button variant="gta" size="lg">
+                Browse packages
+              </Button>
+            </Link>
+          ) : null}
           {discord ? (
             <Link href={discord} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="lg" className="gap-2 border-border-strong">
+              <Button
+                variant="outline"
+                size="lg"
+                className="gap-2 border-white/30 bg-white/10 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+              >
                 <MessageCircle className="h-4 w-4" />
                 Join Discord
               </Button>
