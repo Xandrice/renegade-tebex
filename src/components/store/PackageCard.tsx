@@ -1,139 +1,75 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Headphones, ShieldCheck, Zap } from "lucide-react";
-import { useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { CardBody } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
-import { excerpt, formatPrice } from "@/lib/format";
-import { PACKAGE_TRUST } from "@/lib/site";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { formatAmount } from "@/lib/format";
+import { getDiscount } from "@/lib/package-view";
 import { packageHref } from "@/lib/tebex";
 import type { TebexPackage } from "@/lib/tebex-types";
-import { addToCart } from "@/stores/useCartStore";
+import { PackageArt } from "./PackageArt";
 
-type Variant = "spotlight" | "grid" | "carousel";
-
-const TRUST_ICONS = {
-  delivery: Zap,
-  secure: ShieldCheck,
-  support: Headphones,
-} as const;
-
+/** Grid cell. The parent draws the outer top and left lines, each cell draws its right and bottom. */
 export function PackageCard({
   pkg,
-  variant = "grid",
+  eager,
   className,
 }: {
   pkg: TebexPackage;
-  variant?: Variant;
+  /** Set for cards that are visible as soon as the page opens. */
+  eager?: boolean;
   className?: string;
 }) {
-  const [adding, setAdding] = useState(false);
-  const onSale = (pkg.discount ?? 0) > 0 || pkg.sale?.active;
-  const spotlight = variant === "spotlight" || variant === "carousel";
-
-  async function handleAdd() {
-    setAdding(true);
-    try {
-      await addToCart(pkg.id, 1);
-    } catch (error) {
-      console.error(error);
-      alert("Could not add to cart. Link your FiveM account first if prompted.");
-    } finally {
-      setAdding(false);
-    }
-  }
+  const discount = getDiscount(pkg);
 
   return (
-    <article className={cn("echo-card flex h-full flex-col overflow-hidden rounded-md", className)}>
-      <Link href={packageHref(pkg)} className="relative block">
-        <div
-          className={cn(
-            "relative overflow-hidden bg-surface-2 p-4",
-            spotlight ? "aspect-video" : "aspect-[4/3]"
-          )}
+    <article
+      className={cn(
+        "group relative flex flex-col border-b border-r border-border p-5 transition-colors duration-200 hover:bg-primary/5 sm:p-[30px]",
+        className
+      )}
+    >
+      <PackageArt
+        src={pkg.image}
+        alt=""
+        eager={eager}
+        sizes="(min-width: 1280px) 303px, (min-width: 640px) 45vw, 100vw"
+        className="aspect-video rounded-xl"
+      />
+      {discount ? (
+        <span className="absolute left-[35px] top-[35px] rounded-md bg-primary px-2 py-1 text-[11px] font-bold leading-4 text-primary-foreground sm:left-[45px] sm:top-[45px]">
+          -{discount.percent}%
+        </span>
+      ) : null}
+
+      <p className="label-caps mt-6 text-[10px]">{pkg.category.name}</p>
+      <h3 className="mt-1.5 font-display text-xl font-medium leading-7 tracking-tight">
+        <Link
+          href={packageHref(pkg)}
+          className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
         >
-          {pkg.image ? (
-            <Image
-              src={pkg.image}
-              alt={pkg.name}
-              fill
-              className="object-contain"
-              sizes={spotlight ? "420px" : "300px"}
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-              No preview
-            </div>
-          )}
-          {onSale ? (
-            <div className="absolute left-3 top-3 flex gap-2">
-              <Badge tone="warning" size="xs" className="font-display tracking-widest">
-                Sale
-              </Badge>
-            </div>
-          ) : null}
-        </div>
-      </Link>
-
-      <CardBody className="flex flex-1 flex-col gap-3 p-4">
-        <Link href={packageHref(pkg)} className="hover:text-gold">
-          <h3 className="font-display text-lg font-extrabold uppercase leading-tight tracking-wide">
-            {pkg.name}
-          </h3>
+          {pkg.name}
         </Link>
+      </h3>
 
-        {spotlight ? (
-          <ul className="space-y-2 border-y border-border py-3">
-            {PACKAGE_TRUST.map((t) => {
-              const Icon = TRUST_ICONS[t.icon];
-              return (
-                <li key={t.title} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gold/30 bg-gold/10">
-                    <Icon className="h-3.5 w-3.5 text-gold" />
-                  </span>
-                  <span>
-                    <span className="block text-xs font-semibold text-foreground">{t.title}</span>
-                    <span className="block text-[11px] text-subtle-foreground">{t.subtitle}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="line-clamp-2 text-xs text-muted-foreground">{excerpt(pkg.description, 90)}</p>
-        )}
-
-        <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <div>
-            <span className="block text-[10px] font-display uppercase tracking-widest text-subtle-foreground">
-              Price
+      <div className="mt-auto pt-2.5">
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-[26px]">
+          <p className="flex items-baseline gap-2 font-display">
+            {discount ? (
+              <s className="text-[13px] text-subtle-foreground">{formatAmount(discount.original)}</s>
+            ) : null}
+            <span className="text-xl font-bold leading-6 tracking-tight">
+              {formatAmount(pkg.total_price)}
             </span>
-            <span className="gta-price text-xl">{formatPrice(pkg.total_price, pkg.currency)}</span>
-          </div>
-          <BadgeCheck className="h-4 w-4 text-gold/70" />
-        </div>
-
-        <div className="flex gap-2">
-          <Link href={packageHref(pkg)} className="flex-1">
-            <Button variant="outline" size="sm" className="w-full font-display uppercase tracking-wide">
-              Details
-            </Button>
-          </Link>
-          <Button
-            variant="gta"
-            size="sm"
-            className="flex-1"
-            loading={adding}
-            onClick={handleAdd}
+            <span className="text-xs font-medium text-muted-foreground">{pkg.currency}</span>
+          </p>
+          <span
+            aria-hidden
+            className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-accent-text"
           >
-            Add to cart
-          </Button>
+            Buy
+            <ArrowRightIcon className="transition-transform duration-200 group-hover:translate-x-1" />
+          </span>
         </div>
-      </CardBody>
+      </div>
     </article>
   );
 }

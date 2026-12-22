@@ -5,10 +5,16 @@ export const SITE_METADATA_DESCRIPTION =
   "Support Renegade Roleplay and upgrade your experience — priority queue, cosmetic tokens, and perks delivered straight to your character.";
 
 export const HOME_EYEBROW = "Renegade Roleplay · FiveM";
-export const HOME_HEADLINE = "WELCOME TO THE RENEGADE ROLEPLAY STORE!";
+export const HOME_HEADLINE = ["Welcome to the", "Renegade Roleplay store!"];
 export const HOME_SUBTITLE =
-  "Support Renegade Roleplay while upgrading your experience. Priority queue gets you in faster, and tokens let you unlock cosmetics to personalize your character. Thanks for helping us keep the city alive.";
-export const HERO_BADGE_TEXT = "Premium Roleplay Experience";
+  "Priority queue, cosmetic tokens and member perks. Every purchase helps keep the city alive.";
+
+export const FOOTER_TAGLINE =
+  "Renegade is player-funded. Every purchase helps keep the city running, and we're always around if you need a hand.";
+
+/** Artwork in /public. Replace the files to change the pictures. */
+export const DEFAULT_HERO_IMAGE = "/hero.jpg";
+export const FAQ_IMAGE = "/faq.jpg";
 
 export const STAFF_DASHBOARD_URL = "https://dashboard.renegaderp.net";
 
@@ -29,25 +35,22 @@ export const OFFERINGS: {
 }[] = [
   {
     icon: "queue",
-    title: "Get In Front",
-    description:
-      "No more watching the queue crawl — get priority access and jump in ahead of the crowd during peak times.",
+    title: "Get in front",
+    description: "Priority queue access, so you jump ahead of the crowd at peak times.",
   },
   {
     icon: "tokens",
-    title: "Cosmetic Tokens",
-    description:
-      "Leave your mark on the city with tokens for custom plates, unique citizen IDs, and personalized items no one else has.",
+    title: "Cosmetic tokens",
+    description: "Custom plates, phone numbers and personalized items no one else has.",
   },
   {
     icon: "pass",
-    title: "Member Perks",
-    description:
-      "Unlock VIP benefits and member-only extras that level up your day-to-day roleplay in Los Santos.",
+    title: "Member perks",
+    description: "VIP benefits and member-only extras for everyday life in Los Santos.",
   },
   {
     icon: "gift",
-    title: "Gift A Friend",
+    title: "Gift a friend",
     description: "Surprise a friend with a gift card and let them choose their own perks.",
   },
 ];
@@ -100,7 +103,7 @@ export function getPromoBannerText() {
 }
 
 export function getHeroImage() {
-  return process.env.NEXT_PUBLIC_HERO_IMAGE?.trim() || null;
+  return process.env.NEXT_PUBLIC_HERO_IMAGE?.trim() || DEFAULT_HERO_IMAGE;
 }
 
 export function getDiscordInvite() {

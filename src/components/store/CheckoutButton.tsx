@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { launchTebexCheckout } from "@/components/providers/TebexScript";
-import { formatPrice } from "@/lib/format";
 import type { TebexBasket } from "@/lib/tebex-types";
 import { refreshBasket, useCartStore } from "@/stores/useCartStore";
 
@@ -27,14 +27,15 @@ export function CheckoutButton({ basket }: { basket: TebexBasket }) {
 
   return (
     <Button
-      variant="primary"
-      size="lg"
-      className="w-full"
+      variant="solid"
+      size="xl"
+      className="w-full justify-between"
       loading={loading}
       onClick={handleCheckout}
       disabled={!basket.packages?.length}
     >
-      Checkout — {formatPrice(basket.total_price, basket.currency)}
+      Checkout
+      <ArrowRightIcon />
     </Button>
   );
 }
@@ -78,13 +79,14 @@ export function AuthGate({ basketIdent }: { basketIdent: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+    <div className="space-y-3 rounded-xl border border-border bg-surface-2 p-4">
       <p className="text-sm font-semibold">Sign in to complete purchase</p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] leading-5 text-muted-foreground">
         Link your CFX or Discord account so purchases deliver correctly.
       </p>
       <Button
-        variant="pill"
+        variant="primary"
+        size="md"
         className="w-full"
         loading={loading === "fivem"}
         onClick={() => handleAuth("fivem")}
@@ -93,6 +95,7 @@ export function AuthGate({ basketIdent }: { basketIdent: string }) {
       </Button>
       <Button
         variant="outline"
+        size="md"
         className="w-full"
         loading={loading === "discord"}
         onClick={() => handleAuth("discord")}
@@ -133,6 +136,7 @@ export function CouponForm({ basketIdent }: { basketIdent: string }) {
     <form onSubmit={handleApply} className="flex gap-2">
       <Input
         placeholder="Coupon code"
+        aria-label="Coupon code"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         className="flex-1"

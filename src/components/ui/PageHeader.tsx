@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { cn } from "./cn";
 
+/** Centred column used by every page that is not the home page or a category. */
 export function PageContainer({
   children,
   className,
@@ -11,7 +12,7 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6",
+        "mx-auto flex w-full max-w-[1410px] flex-col gap-8 px-5 pt-10 sm:pt-[70px]",
         className
       )}
     >
@@ -38,21 +39,21 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-5 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between",
         className
       )}
     >
-      <div className="flex gap-3">
+      <div className="flex gap-4">
         {icon ? (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-gold/30 bg-gold/10">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
             {icon}
           </div>
         ) : null}
         <div>
-          {eyebrow ? <p className="gta-eyebrow mb-1">{eyebrow}</p> : null}
-          <h1 className="gta-heading text-2xl text-foreground sm:text-3xl">{title}</h1>
+          {eyebrow ? <p className="eyebrow eyebrow-dash mb-3">{eyebrow}</p> : null}
+          <h1 className="page-title text-[34px] text-foreground sm:text-[44px]">{title}</h1>
           {description ? (
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
               {description}
             </p>
           ) : null}

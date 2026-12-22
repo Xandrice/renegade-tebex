@@ -6,7 +6,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     return (
       <div
         ref={ref}
-        className={cn("rounded-md border border-border bg-surface", className)}
+        className={cn("tile", className)}
         {...rest}
       />
     );
@@ -18,7 +18,7 @@ export const CardHeader = ({ className, ...rest }: HTMLAttributes<HTMLDivElement
 );
 
 export const CardTitle = ({ className, ...rest }: HTMLAttributes<HTMLHeadingElement>) => (
-  <h3 className={cn("text-sm font-semibold", className)} {...rest} />
+  <h3 className={cn("font-display text-xl font-semibold", className)} {...rest} />
 );
 
 export const CardDescription = ({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) => (
@@ -26,7 +26,7 @@ export const CardDescription = ({ className, ...rest }: HTMLAttributes<HTMLParag
 );
 
 export const CardBody = ({ className, ...rest }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("p-4", className)} {...rest} />
+  <div className={cn("p-5", className)} {...rest} />
 );
 
 export const CardFooter = ({ className, ...rest }: HTMLAttributes<HTMLDivElement>) => (

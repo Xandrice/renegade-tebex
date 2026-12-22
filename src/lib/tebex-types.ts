@@ -9,11 +9,20 @@ export interface TebexCategory {
   parent?: TebexCategory | null;
 }
 
+export interface TebexPackageMedia {
+  type: string;
+  name?: string | null;
+  url: string;
+  primary?: boolean;
+  featured?: boolean;
+}
+
 export interface TebexPackage {
   id: number;
   name: string;
   description: string;
   image: string | null;
+  media?: TebexPackageMedia[] | null;
   type: string;
   category: { id: number; name: string };
   base_price: number;
@@ -64,6 +73,29 @@ export interface TebexBasket {
     payment?: string;
   };
 }
+
+export interface TebexRecentPayment {
+  username: string;
+  username_id?: string | number;
+  avatar_url?: string | null;
+  package?: { name: string } | null;
+  price?: number | null;
+  currency?: string | null;
+}
+
+/** Sidebar modules the store owner has switched on in the Tebex panel. */
+export type TebexSidebarModule =
+  | { id: number; type: "featured_package"; data: { header: string; package?: TebexPackage | null } }
+  | {
+      id: number;
+      type: "recent_payments";
+      data: { header: string; payments?: TebexRecentPayment[] | null };
+    }
+  | {
+      id: number;
+      type: "top_customer";
+      data: { header: string; username?: string | null; total?: number | null };
+    };
 
 export interface TebexAuthProvider {
   name: string;

@@ -41,6 +41,24 @@ For the admin panel (`/admin`):
 - `TEBEX_SECRET_KEY` — your **game server secret key** from the Tebex Creator panel (game server integration). This uses the Tebex **Plugin API**, which is separate from the Headless keys.
 - `ADMIN_PASSWORD` — set any password to enable `/admin`; leave blank to disable the panel entirely.
 
+## Storefront content
+
+Most text lives in `src/lib/site.ts`. The rest is driven by files, Tebex and env vars:
+
+| What | Where |
+|---|---|
+| Hero and FAQ pictures | Replace `public/hero.jpg` (about 5:4) and `public/faq.jpg` (about 4:5) |
+| Logo | `public/logo.png` |
+| Featured packages | "Featured package" sidebar modules in Tebex, or the first five packages if there are none |
+| Recent payments, top customer | The matching sidebar modules in Tebex. Only enabled modules are shown |
+| Sale badges and prices | Active Tebex sales |
+| Preview button on a package | A YouTube link in the package description or media |
+| Nav dropdowns | Subcategories in Tebex |
+| Scrolling banner, promo code | `NEXT_PUBLIC_PROMO_BANNER`, `NEXT_PUBLIC_PROMO_CODE` |
+| Discord card and online count | `NEXT_PUBLIC_DISCORD_INVITE`, `NEXT_PUBLIC_DISCORD_GUILD_ID` |
+
+Colours are the tokens from `RENEGADE_UI.md`, set in `src/app/globals.css`. Fonts are set in `src/app/layout.tsx`.
+
 ## Admin panel
 
 Visit `/admin` and sign in with `ADMIN_PASSWORD`. The panel drives the Tebex Plugin API and supports:

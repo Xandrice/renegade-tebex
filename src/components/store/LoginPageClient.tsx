@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { CardBody, CardTitle } from "@/components/ui/Card";
+import { Card, CardBody, CardTitle } from "@/components/ui/Card";
+import { ArrowRightIcon, DiscordIcon } from "@/components/ui/icons";
 import {
   ensureBasket,
   useCartStore,
@@ -52,45 +53,55 @@ export function LoginPageClient() {
 
   if (username) {
     return (
-      <div className="gta-panel mx-auto max-w-md rounded-sm">
-        <CardBody className="space-y-3 text-center">
-          <CardTitle className="gta-heading text-xl">You&apos;re linked</CardTitle>
+      <Card className="max-w-[560px]">
+        <CardBody className="space-y-5 sm:p-[30px]">
+          <CardTitle>You&apos;re linked</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Playing as <span className="font-display font-bold text-gold">{username}</span>
+            Playing as <span className="font-semibold text-accent-text">{username}</span>
           </p>
-          <Button variant="gta" onClick={() => (window.location.href = "/account")}>
+          <Button
+            variant="solid"
+            size="xl"
+            className="w-full justify-between"
+            onClick={() => (window.location.href = "/account")}
+          >
             Account
+            <ArrowRightIcon />
           </Button>
         </CardBody>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="gta-panel mx-auto max-w-md rounded-sm">
-      <CardBody className="space-y-4">
-        <CardTitle className="gta-heading text-xl">Link before you buy</CardTitle>
+    <Card className="max-w-[560px]">
+      <CardBody className="space-y-4 sm:p-[30px]">
+        <CardTitle>Link before you buy</CardTitle>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Your CFX account is how we know which character gets VIP, vehicles, and items after
           checkout. Discord works too if it&apos;s enabled on the server store.
         </p>
         <Button
-          variant="pill"
-          className="w-full"
+          variant="solid"
+          size="xl"
+          className="w-full justify-between"
           loading={loading === "fivem"}
           onClick={() => handleAuth("fivem")}
         >
           Continue with FiveM
+          <ArrowRightIcon />
         </Button>
         <Button
           variant="outline"
-          className="w-full"
+          size="xl"
+          className="w-full font-bold uppercase tracking-[0.06em]"
           loading={loading === "discord"}
           onClick={() => handleAuth("discord")}
         >
+          <DiscordIcon className="text-lg" />
           Continue with Discord
         </Button>
       </CardBody>
-    </div>
+    </Card>
   );
 }

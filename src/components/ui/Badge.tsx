@@ -17,7 +17,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const TONES: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground border-border",
-  primary: "bg-primary/12 text-primary border-primary/30",
+  primary: "bg-primary/15 text-accent-text border-primary/40",
   success: "bg-success/12 text-success border-success/30",
   warning: "bg-warning/12 text-warning border-warning/30",
   danger: "bg-danger/12 text-danger border-danger/30",
@@ -41,7 +41,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border font-medium uppercase tracking-wide",
+        "inline-flex items-center rounded-sm border font-semibold uppercase tracking-[0.08em]",
         TONES[tone],
         SIZES[size],
         className

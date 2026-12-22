@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardBody, CardTitle } from "@/components/ui/Card";
 import { getDiscordInvite } from "@/lib/site";
 import { refreshBasket, syncBasketAfterAuth, useCartStore } from "@/stores/useCartStore";
@@ -31,13 +31,13 @@ export function AccountPageClient() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card className="rounded-xl">
-        <CardBody className="space-y-4">
+      <Card>
+        <CardBody className="space-y-5 sm:p-[30px]">
           <CardTitle>Your account</CardTitle>
           {displayName ? (
             <p className="text-sm">
               Linked CFX account:{" "}
-              <span className="font-semibold text-primary">{displayName}</span>
+              <span className="font-semibold text-accent-text">{displayName}</span>
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -46,36 +46,41 @@ export function AccountPageClient() {
           )}
           <div className="flex flex-wrap gap-2">
             {!displayName ? (
-              <Link href="/login">
-                <Button variant="pill">Login with FiveM</Button>
+              <Link href="/login" className={buttonClass({ variant: "solid", size: "md" })}>
+                Login with FiveM
               </Link>
             ) : null}
-            <Link href="/cart">
-              <Button variant="secondary">Open cart</Button>
+            <Link href="/cart" className={buttonClass({ variant: "outline", size: "md" })}>
+              Open cart
             </Link>
           </div>
         </CardBody>
       </Card>
 
-      <Card className="rounded-xl">
-        <CardBody className="space-y-4">
+      <Card>
+        <CardBody className="space-y-5 sm:p-[30px]">
           <CardTitle>Support</CardTitle>
           <p className="text-sm text-muted-foreground">
             Need help with a purchase? Reach out on Discord or visit the support page.
           </p>
           <div className="flex flex-wrap gap-2">
             {discord ? (
-              <Link href={discord} target="_blank" rel="noopener noreferrer">
-                <Button variant="primary">Discord support</Button>
+              <Link
+                href={discord}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass({ variant: "outline", size: "md" })}
+              >
+                Discord support
               </Link>
             ) : null}
-            <Link href="/support">
-              <Button variant="outline">Support page</Button>
+            <Link href="/support" className={buttonClass({ variant: "outline", size: "md" })}>
+              Support page
             </Link>
           </div>
           <Button
             variant="ghost"
-            className="text-danger"
+            className="-ml-3.5 text-danger hover:text-danger"
             onClick={() => {
               clearCart();
               window.location.reload();

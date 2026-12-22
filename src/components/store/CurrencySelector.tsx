@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { CaretDownIcon } from "@/components/ui/icons";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD"] as const;
 export type DisplayCurrency = (typeof CURRENCIES)[number];
@@ -25,21 +26,26 @@ export function CurrencySelector({ className }: { className?: string }) {
   }
 
   return (
-    <select
-      aria-label="Display currency"
-      value={currency}
-      onChange={(e) => handleChange(e.target.value)}
+    <div
       className={cn(
-        "h-8 rounded-md border border-border bg-elevated px-2 text-xs text-foreground focus-ring",
+        "relative w-fit text-muted-foreground transition-colors hover:text-foreground",
         className
       )}
     >
-      {CURRENCIES.map((code) => (
-        <option key={code} value={code}>
-          {code}
-        </option>
-      ))}
-    </select>
+      <select
+        aria-label="Display currency"
+        value={currency}
+        onChange={(e) => handleChange(e.target.value)}
+        className="h-[38px] cursor-pointer appearance-none rounded-full bg-transparent pl-3.5 pr-8 text-[11px] font-semibold text-inherit focus-ring"
+      >
+        {CURRENCIES.map((code) => (
+          <option key={code} value={code}>
+            {code}
+          </option>
+        ))}
+      </select>
+      <CaretDownIcon className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px]" />
+    </div>
   );
 }
 

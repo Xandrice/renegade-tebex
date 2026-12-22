@@ -2,7 +2,13 @@ import { notFound } from "next/navigation";
 import { StoreShell } from "@/components/layout/StoreShell";
 import { PackageDetailClient } from "@/components/store/PackageDetailClient";
 import { PageContainer } from "@/components/ui/PageHeader";
-import { getAllPackages, getPackageById, isTebexConfigured } from "@/lib/tebex";
+import {
+  categoryHref,
+  getAllPackages,
+  getCategories,
+  getPackageById,
+  isTebexConfigured,
+} from "@/lib/tebex";
 
 export async function generateMetadata({
   params,
@@ -28,15 +34,25 @@ export default async function PackagePage({
   const pkg = await getPackageById(id).catch(() => null);
   if (!pkg) notFound();
 
-  const allPackages = await getAllPackages().catch(() => []);
-  const related = allPackages
-    .filter((p) => p.category.id === pkg.category.id && p.id !== pkg.id)
-    .slice(0, 4);
+  const [allPackages, categories] = await Promise.all([
+    getAllPackages().catch(() => []),
+    getCategories(false).catch(() => []),
+  ]);
+  const category = categories.find((c) => c.id === pkg.category.id);
+  const siblings = allPackages.filter((p) => p.category.id === pkg.category.id);
+  const position = siblings.findIndex((p) => p.id === pkg.id) + 1;
+  const related = siblings.filter((p) => p.id !== pkg.id).slice(0, 4);
 
   return (
     <StoreShell>
       <PageContainer>
-        <PackageDetailClient pkg={pkg} related={related} />
+        <PackageDetailClient
+          key={pkg.id}
+          pkg={pkg}
+          position={position}
+          related={related}
+          backHref={category ? categoryHref(category) : "/"}
+        />
       </PageContainer>
     </StoreShell>
   );

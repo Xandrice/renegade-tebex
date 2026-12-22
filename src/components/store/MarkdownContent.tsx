@@ -12,7 +12,7 @@ export function MarkdownContent({
   return (
     <div
       className={cn(
-        "prose prose-sm dark:prose-invert max-w-none text-muted-foreground",
+        "rich-text max-w-3xl text-[15px]",
         className
       )}
     >

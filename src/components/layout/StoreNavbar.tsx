@@ -1,27 +1,56 @@
 "use client";
 
-import { Menu, ShoppingCart, User, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { CurrencySelector } from "@/components/store/CurrencySelector";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { CartIcon, ChevronDownIcon, UserIcon } from "@/components/ui/icons";
 import { SITE_BRAND, SITE_NAME } from "@/lib/site";
-import { categoryHref, getTopCategories } from "@/lib/tebex";
+import { categoryHref, getSubcategories, getTopCategories } from "@/lib/tebex";
 import type { TebexCategory } from "@/lib/tebex-types";
 import { refreshBasket, useCartStore } from "@/stores/useCartStore";
 
-export function StoreNavbar({
-  categories,
-  overlay = false,
-}: {
-  categories: TebexCategory[];
-  overlay?: boolean;
-}) {
+type NavItem = {
+  label: string;
+  /** Omitted when the item only opens a menu. */
+  href?: string;
+  children?: { label: string; href: string }[];
+};
+
+const HELP_ITEM: NavItem = {
+  label: "Help",
+  children: [
+    { label: "FAQ", href: "/faq" },
+    { label: "Support", href: "/support" },
+  ],
+};
+
+function buildNavItems(categories: TebexCategory[]): NavItem[] {
+  return [
+    { label: "Home", href: "/" },
+    ...getTopCategories(categories).map((category) => {
+      const children = getSubcategories(categories, category.id).map((child) => ({
+        label: child.name,
+        href: categoryHref(child),
+      }));
+      return {
+        label: category.name,
+        href: categoryHref(category),
+        children: children.length
+          ? [{ label: `All ${category.name}`, href: categoryHref(category) }, ...children]
+          : undefined,
+      };
+    }),
+    HELP_ITEM,
+  ];
+}
+
+export function StoreNavbar({ categories }: { categories: TebexCategory[] }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const basketIdent = useCartStore((s) => s.basketIdent);
   const basket = useCartStore((s) => s.basket);
@@ -36,201 +65,244 @@ export function StoreNavbar({
     refreshBasket().catch(() => undefined);
   }, [hasHydrated, basketIdent, basket]);
 
-  const topCategories = getTopCategories(categories);
+  const items = buildNavItems(categories);
+  const accountName = username ?? (usernameId ? `User #${usernameId}` : null);
+
+  const account = (className: string, onClick?: () => void) => (
+    <Link
+      href={accountName ? "/account" : "/login"}
+      onClick={onClick}
+      className={buttonClass({
+        variant: "solid",
+        className: cn("h-[39px] rounded-full px-8 text-[11px] font-extrabold", className),
+      })}
+    >
+      {accountName ? (
+        <>
+          <UserIcon />
+          <span className="max-w-40 truncate normal-case tracking-normal">{accountName}</span>
+        </>
+      ) : (
+        "Login with FiveM"
+      )}
+    </Link>
+  );
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 border-b border-border bg-background/90 chrome-blur",
-        overlay && "border-border/50 bg-background/70"
-      )}
-    >
-      <div className="gta-accent-bar" />
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:h-16 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-gold/40 bg-gold/10 font-display text-lg font-extrabold text-gold">
-            R
-          </span>
-          <span className="hidden sm:inline">
-            <span className="gta-heading block text-base leading-none text-foreground">
-              {SITE_NAME}
-            </span>
-            <span className="mt-0.5 block font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
-              {SITE_BRAND}
-            </span>
-          </span>
+    <header className="relative z-40 mx-auto w-full max-w-[1840px] px-3 pt-3 sm:px-5 sm:pt-5">
+      <div className="nav-pill flex h-16 items-center rounded-full pl-3 pr-3 sm:pl-5 sm:pr-5">
+        <Link href="/" className="shrink-0 rounded-full" aria-label={`${SITE_NAME} ${SITE_BRAND} home`}>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={42}
+            height={42}
+            loading="eager"
+            className="rounded-full"
+          />
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
-          <NavLink href="/" active={pathname === "/"}>
-            Home
-          </NavLink>
-          {topCategories.map((category) => (
-            <CategoryNavItem key={category.id} category={category} pathname={pathname} />
-          ))}
+        <nav
+          aria-label="Main"
+          className="ml-8 hidden items-center gap-6 lg:flex xl:ml-[60px] xl:gap-11"
+        >
+          {items.map((item) =>
+            item.children ? (
+              <NavDropdown key={item.label} item={item} pathname={pathname} />
+            ) : (
+              <Link
+                key={item.label}
+                href={item.href ?? "/"}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className={navItemClass(pathname === item.href)}
+              >
+                {item.label}
+              </Link>
+            )
+          )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <CurrencySelector className="hidden sm:block" />
-          <ThemeToggle />
-          <Link href="/cart" aria-label="Cart">
-            <Button variant="ghost" size="icon" className="relative">
-              <ShoppingCart className="h-4 w-4" />
-              {itemCount > 0 ? (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-gold px-1 font-display text-[10px] font-bold text-gold-foreground">
-                  {itemCount}
-                </span>
-              ) : null}
-            </Button>
+          <Link
+            href="/cart"
+            aria-label={itemCount ? `Cart, ${itemCount} items` : "Cart"}
+            className={buttonClass({
+              variant: "ghost",
+              size: "icon",
+              className: "relative rounded-full",
+            })}
+          >
+            <CartIcon className="text-[15px]" />
+            {itemCount > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground">
+                {itemCount}
+              </span>
+            ) : null}
           </Link>
-
-          {username || usernameId ? (
-            <Link href="/account">
-              <Button variant="outline" size="sm" className="hidden gap-1.5 sm:inline-flex">
-                <User className="h-3.5 w-3.5" />
-                {username ?? `User #${usernameId}`}
-              </Button>
-            </Link>
-          ) : (
-            <Button
-              variant="pill"
-              size="sm"
-              className="hidden sm:inline-flex"
-              onClick={() => router.push("/login")}
-            >
-              Link FiveM
-            </Button>
-          )}
-
+          {account("hidden sm:inline-flex")}
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="rounded-full lg:hidden"
             aria-label="Open menu"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
           >
-            <Menu className="h-4 w-4" />
+            <Menu className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/70"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="absolute right-0 top-0 flex h-full w-[min(100%,20rem)] flex-col border-l border-border bg-surface shadow-pop">
-            <div className="gta-accent-bar" />
-            <div className="flex items-center justify-between border-b border-border p-4">
-              <span className="gta-heading text-sm">Menu</span>
-              <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
-              <MobileLink href="/" onNavigate={() => setMobileOpen(false)}>
-                Home
-              </MobileLink>
-              {topCategories.map((category) => (
-                <MobileLink
-                  key={category.id}
-                  href={categoryHref(category)}
-                  onNavigate={() => setMobileOpen(false)}
-                >
-                  {category.name}
-                </MobileLink>
-              ))}
-              <div className="mt-4 border-t border-border pt-4">
-                <CurrencySelector className="w-full" />
-                {!username ? (
-                  <Button
-                    variant="pill"
-                    className="mt-3 w-full"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      router.push("/login");
-                    }}
-                  >
-                    Link FiveM
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </div>
+        <MobileMenu items={items} pathname={pathname} onClose={() => setMobileOpen(false)}>
+          <CurrencySelector className="mb-3" />
+          {account("h-11 w-full", () => setMobileOpen(false))}
+        </MobileMenu>
       ) : null}
     </header>
   );
 }
 
-function NavLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "rounded-sm px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider transition-colors",
-        active
-          ? "bg-gold/12 text-gold"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-      )}
-    >
-      {children}
-    </Link>
+function navItemClass(active: boolean) {
+  return cn(
+    "flex items-center gap-2 whitespace-nowrap rounded-sm py-2 text-[13px] font-semibold transition-colors",
+    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
   );
 }
 
-function CategoryNavItem({
-  category,
+function NavDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const active = Boolean(item.children?.some((child) => child.href === pathname));
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => {
+        if (!rootRef.current?.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        // A mouse already opened the menu by hovering, so its click must not close it again.
+        onClick={(e) => {
+          const fromMouse = (e.nativeEvent as PointerEvent).pointerType === "mouse";
+          setOpen((value) => (fromMouse ? true : !value));
+        }}
+        className={navItemClass(active || open)}
+      >
+        {item.label}
+        <ChevronDownIcon
+          className={cn("text-[9px] transition-transform duration-200", open && "rotate-180")}
+        />
+      </button>
+      {open ? (
+        <div className="absolute -left-[70px] top-full z-50 w-[220px] pt-1.5">
+          <ul className="animate-fade rounded-2xl border border-border bg-popover p-2.5 shadow-panel">
+            {item.children?.map((child) => (
+              <li key={child.href}>
+                <Link
+                  href={child.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={pathname === child.href ? "page" : undefined}
+                  className={cn(
+                    "flex h-10 items-center rounded-lg px-[18px] text-[13px] font-medium transition-[background-color,color,padding] hover:bg-muted hover:pl-[22px] hover:text-foreground",
+                    pathname === child.href ? "text-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {child.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MobileMenu({
+  items,
   pathname,
-}: {
-  category: TebexCategory;
-  pathname: string;
-}) {
-  const href = categoryHref(category);
-  const active = pathname.startsWith(href);
-
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "rounded-sm px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider transition-colors",
-        active
-          ? "bg-gold/12 text-gold"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-      )}
-    >
-      {category.name}
-    </Link>
-  );
-}
-
-function MobileLink({
-  href,
+  onClose,
   children,
-  onNavigate,
 }: {
-  href: string;
+  items: NavItem[];
+  pathname: string;
+  onClose: () => void;
   children: React.ReactNode;
-  onNavigate: () => void;
 }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const links = items.flatMap((item) => [
+    ...(item.href ? [{ label: item.label, href: item.href, nested: false }] : []),
+    ...(item.children ?? [])
+      .filter((child) => child.href !== item.href)
+      .map((child) => ({ ...child, nested: Boolean(item.href) })),
+  ]);
+
   return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      className="rounded-sm px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground hover:bg-muted hover:text-foreground"
-    >
-      {children}
-    </Link>
+    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+      <button
+        type="button"
+        tabIndex={-1}
+        className="absolute inset-0 animate-fade bg-[rgba(5,7,11,0.6)]"
+        aria-label="Close menu"
+        onClick={onClose}
+      />
+      <div className="absolute inset-x-3 top-3 flex max-h-[calc(100dvh-24px)] animate-fade flex-col rounded-3xl border border-border bg-popover p-3 shadow-panel">
+        <div className="flex items-center justify-between pb-2 pl-3">
+          <span className="label-caps">Menu</span>
+          <button
+            ref={closeRef}
+            type="button"
+            aria-label="Close menu"
+            onClick={onClose}
+            className={buttonClass({ variant: "ghost", size: "icon", className: "rounded-full" })}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={onClose}
+              aria-current={pathname === link.href ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center rounded-lg px-3 text-[15px] font-semibold hover:bg-muted",
+                link.nested && "pl-7 font-medium",
+                pathname === link.href ? "text-foreground" : "text-muted-foreground"
+              )}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-3 border-t border-border pt-3 sm:hidden">{children}</div>
+      </div>
+    </div>
   );
 }

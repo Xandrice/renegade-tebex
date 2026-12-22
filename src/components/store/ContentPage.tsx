@@ -3,6 +3,7 @@ import { StoreShell } from "@/components/layout/StoreShell";
 import { MarkdownContent } from "@/components/store/MarkdownContent";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { getMarkdownContent } from "@/lib/content";
+import { SITE_NAME } from "@/lib/site";
 
 export function createContentPage(file: string, title: string, description?: string) {
   return async function ContentRoutePage() {
@@ -12,8 +13,9 @@ export function createContentPage(file: string, title: string, description?: str
     return (
       <StoreShell>
         <PageContainer>
-          <PageHeader title={title} description={description} />
-          <MarkdownContent content={content} />
+          <PageHeader eyebrow={SITE_NAME} title={title} description={description} />
+          {/* The header already shows the title, so skip the file's own first heading. */}
+          <MarkdownContent content={content.replace(/^\s*# .*\r?\n/, "")} />
         </PageContainer>
       </StoreShell>
     );

@@ -1,7 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cn } from "@/components/ui/cn";
 
 export function FaqAccordion({
@@ -11,50 +10,54 @@ export function FaqAccordion({
   items: { question: string; answer: string }[];
   className?: string;
 }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const baseId = useId();
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-[15px]", className)}>
       {items.map((item, i) => {
         const isOpen = open === i;
+        const panelId = `${baseId}-${i}`;
         return (
           <div
             key={item.question}
             className={cn(
-              "echo-card overflow-hidden rounded-md",
-              isOpen && "border-gold/40"
+              "tile group rounded-xl hover:border-primary/40",
+              isOpen && "border-primary/40 bg-primary/5"
             )}
           >
-            <button
-              type="button"
-              onClick={() => setOpen(isOpen ? null : i)}
-              aria-expanded={isOpen}
-              className="flex w-full items-center gap-4 px-5 py-4 text-left"
-            >
-              <span className="font-display text-sm font-extrabold tabular-nums text-gold">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="flex-1 font-display text-sm font-bold uppercase tracking-wide text-foreground">
-                {item.question}
-              </span>
-              <Plus
-                className={cn(
-                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                  isOpen && "rotate-45 text-gold"
-                )}
-              />
-            </button>
+            <h3>
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : i)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                className="flex min-h-14 w-full items-center gap-3.5 rounded-xl px-4 py-3 text-left"
+              >
+                <span className="font-display text-[13px] font-bold tabular-nums text-accent-text">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={cn(
+                    "text-[15px] font-semibold transition-colors group-hover:text-foreground",
+                    isOpen ? "text-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {item.question}
+                </span>
+              </button>
+            </h3>
             <div
+              id={panelId}
+              inert={!isOpen}
               className={cn(
-                "grid transition-all duration-200 ease-out",
+                "grid transition-[grid-template-rows,opacity] duration-200",
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
-              <div className="overflow-hidden">
-                <p className="px-5 pb-5 pl-[3.25rem] text-sm leading-relaxed text-muted-foreground">
-                  {item.answer}
-                </p>
-              </div>
+              <p className="overflow-hidden px-4 text-[13px] leading-[19px] text-muted-foreground">
+                <span className="block pb-4">{item.answer}</span>
+              </p>
             </div>
           </div>
         );

@@ -6,8 +6,8 @@ import { AuthGate, CheckoutButton, CouponForm } from "@/components/store/Checkou
 import { CartLineItem } from "@/components/store/CartLineItem";
 import { Card, CardBody, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/Section";
-import { Button } from "@/components/ui/Button";
-import { formatPrice } from "@/lib/format";
+import { buttonClass } from "@/components/ui/Button";
+import { formatAmount } from "@/lib/format";
 import { ensureBasket, refreshBasket, syncBasketAfterAuth, useCartStore } from "@/stores/useCartStore";
 
 export function CartPageClient() {
@@ -39,8 +39,8 @@ export function CartPageClient() {
         title="Your cart is empty"
         description="Browse the store and add packages to get started."
         action={
-          <Link href="/">
-            <Button variant="primary">Browse packages</Button>
+          <Link href="/store" className={buttonClass({ variant: "solid", size: "lg" })}>
+            Browse packages
           </Link>
         }
       />
@@ -50,37 +50,53 @@ export function CartPageClient() {
   const items = basket.packages ?? [];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="lg:col-span-2 rounded-xl">
-        <CardBody>
-          <CardTitle className="mb-2">Cart items</CardTitle>
+    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+      <Card className="self-start">
+        <CardBody className="sm:p-[30px]">
+          <CardTitle>Cart items</CardTitle>
           {items.length ? (
             items.map((item, index) => (
               <CartLineItem key={`${item.package?.id ?? index}`} item={item} />
             ))
           ) : (
-            <EmptyState title="No items yet" description="Add packages from the store." />
+            <EmptyState
+              className="mt-5"
+              title="No items yet"
+              description="Add packages from the store."
+              action={
+                <Link href="/store" className={buttonClass({ variant: "outline", size: "md" })}>
+                  Browse packages
+                </Link>
+              }
+            />
           )}
         </CardBody>
       </Card>
 
-      <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-        <Card className="rounded-xl">
-          <CardBody className="space-y-4">
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <Card>
+          <CardBody className="space-y-5 sm:p-[30px]">
             <CardTitle>Order summary</CardTitle>
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatPrice(basket.base_price, basket.currency)}</span>
+                <span>
+                  {formatAmount(basket.base_price)} {basket.currency}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Tax</span>
-                <span>{formatPrice(basket.sales_tax, basket.currency)}</span>
+                <span>
+                  {formatAmount(basket.sales_tax)} {basket.currency}
+                </span>
               </div>
-              <div className="flex justify-between border-t border-border pt-2 font-semibold">
-                <span>Total</span>
-                <span className="text-primary">
-                  {formatPrice(basket.total_price, basket.currency)}
+              <div className="flex items-baseline justify-between border-t border-border pt-4">
+                <span className="font-semibold">Total</span>
+                <span className="font-display text-[28px] font-bold leading-8 tracking-tight">
+                  {formatAmount(basket.total_price)}
+                  <span className="ml-1.5 text-sm font-medium text-muted-foreground">
+                    {basket.currency}
+                  </span>
                 </span>
               </div>
             </div>

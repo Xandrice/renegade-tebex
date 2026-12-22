@@ -1,9 +1,8 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/Button";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { PaletteIcon } from "@/components/ui/icons";
 
 const subscribe = () => () => undefined;
 const getSnapshot = () => true;
@@ -13,20 +12,17 @@ export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  if (!mounted) {
-    return <Button variant="ghost" size="icon" aria-hidden className="opacity-0" />;
-  }
-
-  const isDark = resolvedTheme === "dark";
+  const isDark = !mounted || resolvedTheme === "dark";
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
+      type="button"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="label-caps inline-flex items-center gap-2.5 rounded-sm transition-colors hover:text-foreground"
     >
-      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </Button>
+      <PaletteIcon className="text-sm" />
+      Theme
+    </button>
   );
 }

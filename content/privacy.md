@@ -5,6 +5,7 @@
 - CFX/FiveM username when you authenticate via Tebex
 - Discord identity if you choose Discord login (handled by Tebex)
 - Order metadata stored when Tebex webhooks are configured (transaction ID, packages, total)
+- IP address: we send it to Tebex when you open your cart, add an item or log in, because Tebex requires it to create a basket. The payment records Tebex sends back to us after a purchase can also include it
 
 ## What we do not collect
 

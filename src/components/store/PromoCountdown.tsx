@@ -42,7 +42,7 @@ export function PromoCountdown({ className }: { className?: string }) {
   return (
     <p className={cn("text-xs text-muted-foreground", className)}>
       Offer ends in{" "}
-      <span className="font-display font-bold text-gold">{formatRemaining(remaining)}</span>
+      <span className="font-display font-bold tabular-nums text-accent-text">{formatRemaining(remaining)}</span>
     </p>
   );
 }

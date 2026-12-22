@@ -4,6 +4,7 @@ import type {
   TebexBasket,
   TebexCategory,
   TebexPackage,
+  TebexSidebarModule,
 } from "./tebex-types";
 import { getSiteUrl } from "./site";
 
@@ -159,7 +160,23 @@ export async function getAllPackages(): Promise<TebexPackage[]> {
   return packages.sort((a, b) => a.order - b.order);
 }
 
-export async function createBasket(): Promise<TebexBasket> {
+/**
+ * Public sidebar modules (featured packages, recent payments, top customer).
+ * Tebex only returns modules the store owner enabled, so anything here is
+ * already meant to be shown publicly.
+ */
+export async function getSidebarModules(): Promise<TebexSidebarModule[]> {
+  const token = getPublicToken();
+  if (!token) return [];
+
+  const res = await tebexFetch<TebexApiResponse<TebexSidebarModule[]>>(
+    `/accounts/${token}/sidebar`
+  );
+  return res.data ?? [];
+}
+
+/** Tebex requires the customer's IP address on baskets created with the private key. */
+export async function createBasket(ipAddress: string): Promise<TebexBasket> {
   const token = getPublicToken();
   const siteUrl = getSiteUrl();
 
@@ -173,6 +190,7 @@ export async function createBasket(): Promise<TebexBasket> {
         complete_url: `${siteUrl}/checkout/complete`,
         cancel_url: `${siteUrl}/checkout/cancel`,
         complete_auto_redirect: true,
+        ip_address: ipAddress,
       }),
     }
   );
@@ -311,6 +329,12 @@ export function categoryHref(category: TebexCategory) {
 export function getTopCategories(categories: TebexCategory[]) {
   return categories
     .filter((c) => !c.parent)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function getSubcategories(categories: TebexCategory[], parentId: number) {
+  return categories
+    .filter((c) => c.parent?.id === parentId)
     .sort((a, b) => a.order - b.order);
 }
 
